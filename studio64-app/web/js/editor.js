@@ -612,6 +612,7 @@ export class Editor {
     if (!this.active) this.enter();
     // item: { entry } or { block, wall }
     this.placing = { ...item, yaw: 0, ghostUid: GHOST_UID + (++this.ghostSeq), slot: -1, point: null };
+    if (window.AndroidBridge) setTimeout(() => { if (this.placing && !this.touchPlace && this.placing.slot < 0) this.toast?.('Toca o arrastra en el nivel para colocarlo', 'check'); }, 200);
     this.tool = 'place';
     this.select(null);
     this.ui.onToolChange();
@@ -1070,6 +1071,15 @@ export class Editor {
     return true;
   }
 
+  // Con el dedo la colocacion es de una sola vez: se sale del modo "colocar" y el objeto queda
+  // seleccionado para moverlo/rotarlo enseguida (si no, cada toque posterior colocaria otra copia).
+  finishTouchPlace(slot) {
+    if (this.placing && !this.placing.redCoinsLeft) {
+      this.cancelPlacing();
+      if (slot != null && slot >= 0) this.select(slot);
+    }
+  }
+
   // Pulsacion larga (~1 s) sin mover el dedo: abre el recuadro de seleccion multiple; al arrastrar selecciona
   armLongPress(e, m) {
     this.cancelLongPress();
@@ -1309,7 +1319,7 @@ export class Editor {
       this.suppressClickUntil = performance.now() + 300;
       const r = this.overlay.getBoundingClientRect();
       const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      if (inside && this.tool === 'place') this.commitPlacement(); else this.cancelPlacing();
+      if (inside && this.tool === 'place') this.finishTouchPlace(this.commitPlacement()); else this.cancelPlacing();
       return;
     }
     const d = this.drag;
@@ -1351,7 +1361,11 @@ export class Editor {
       return;
     }
     if (e.button !== 0) return;
-    if (this.tool === 'place') { this.commitPlacement(); return; }
+    if (this.tool === 'place') {
+      const slot = this.commitPlacement();
+      if (e.pointerType === 'touch') this.finishTouchPlace(slot);
+      return;
+    }
     if (this.tool === 'sculpt') return;
     if (this.tool === 'generator') {
       const hit = this.pick(m.x, m.y, { objects: false });

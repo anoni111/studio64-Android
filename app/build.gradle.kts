@@ -12,8 +12,8 @@ android {
         applicationId = "com.studio64.android"
         minSdk = 26
         targetSdk = 34
-        versionCode = 247
-        versionName = "0.2.4-beta.7"
+        versionCode = 248
+        versionName = "0.2.4-beta.8"
 
         // Solo arm64-v8a (libnode.so de nodejs-mobile para esa ABI)
         ndk { abiFilters += "arm64-v8a" }

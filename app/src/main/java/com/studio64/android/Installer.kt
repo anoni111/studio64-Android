@@ -13,7 +13,7 @@ import java.util.zip.ZipInputStream
  */
 object Installer {
     /** Cambialo cuando cambie el contenido de studio64-app.zip para que se vuelva a descomprimir. */
-    const val APP_VERSION = "0.2.4-beta.7"
+    const val APP_VERSION = "0.2.4-beta.8"
 
     fun appDir(ctx: Context) = File(ctx.filesDir, "studio64")
 
